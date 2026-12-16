@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-16T14:04:02.389623Z",
+  "_captured_run_id": "r_73ddcf763c674f209c6fc9a08601ad89",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set OUT.MASTER_EPISODES has 12 observations and 8 variables.",
+    "NOTE: There were 5 observations read from the data set RF.CHRONIC_EPISODES.",
+    "NOTE: There were 3 observations read from the data set CM.DGN_CODES."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
