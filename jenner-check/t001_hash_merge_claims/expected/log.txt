@@ -1,0 +1,210 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock inputs standing in for the author's libraries (all pointed at WORK) */
+5          libname cmn (work);
+NOTE: Libref CMN was successfully assigned as follows:
+      Levels:           1
+      Engine(1):        PARQUET
+      Physical Name(1): /tmp/work/r_73ddcf763c674f209c6fc9a08601ad89/work/cef3c788-98be-41c9-bc6d-a4f9f6c5453c
+6          libname rf (work);
+NOTE: Libref RF was successfully assigned as follows:
+      Levels:           1
+      Engine(1):        PARQUET
+      Physical Name(1): /tmp/work/r_73ddcf763c674f209c6fc9a08601ad89/work/cef3c788-98be-41c9-bc6d-a4f9f6c5453c
+7          libname cm (work);
+NOTE: Libref CM was successfully assigned as follows:
+      Levels:           1
+      Engine(1):        PARQUET
+      Physical Name(1): /tmp/work/r_73ddcf763c674f209c6fc9a08601ad89/work/cef3c788-98be-41c9-bc6d-a4f9f6c5453c
+8          libname p4p (work);
+NOTE: Libref P4P was successfully assigned as follows:
+      Levels:           1
+      Engine(1):        PARQUET
+      Physical Name(1): /tmp/work/r_73ddcf763c674f209c6fc9a08601ad89/work/cef3c788-98be-41c9-bc6d-a4f9f6c5453c
+9          libname out (work);
+NOTE: Libref OUT was successfully assigned as follows:
+      Levels:           1
+      Engine(1):        PARQUET
+      Physical Name(1): /tmp/work/r_73ddcf763c674f209c6fc9a08601ad89/work/cef3c788-98be-41c9-bc6d-a4f9f6c5453c
+10         libname temp (work);
+NOTE: Libref TEMP was successfully assigned as follows:
+      Levels:           1
+      Engine(1):        PARQUET
+      Physical Name(1): /tmp/work/r_73ddcf763c674f209c6fc9a08601ad89/work/cef3c788-98be-41c9-bc6d-a4f9f6c5453c
+11         libname union (work);
+NOTE: Libref UNION was successfully assigned as follows:
+      Levels:           1
+      Engine(1):        PARQUET
+      Physical Name(1): /tmp/work/r_73ddcf763c674f209c6fc9a08601ad89/work/cef3c788-98be-41c9-bc6d-a4f9f6c5453c
+12
+13         data betos_cd;
+14         	length betos $3;
+15         	input betos $;
+16         	datalines;
+20         ;
+21         run;
+
+NOTE: The data set WORK.BETOS_CD has 3 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+22
+23         data chronic_episodes;
+24         	length link_id 8 epi_group_id 8 epi_group_name $200 episode_id 8 grouping_start_dt 8;
+25         	format grouping_start_dt date9.;
+26         	input link_id epi_group_id epi_group_name :$20. episode_id grouping_start_dt :date9.;
+27         	datalines;
+33         ;
+34         run;
+
+NOTE: The data set WORK.CHRONIC_EPISODES has 5 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+35
+36         data dgn_codes;
+37         	length dgns_cd $8;
+38         	input dgns_cd $;
+39         	datalines;
+43         ;
+44         run;
+
+NOTE: The data set WORK.DGN_CODES has 3 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+45
+46         data ip_stays;
+47         	length link_id 8 dgns_cd $8 betos_cd $3;
+48         	input link_id dgns_cd $ betos_cd $;
+49         	datalines;
+53         ;
+54         run;
+
+NOTE: The data set WORK.IP_STAYS has 3 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+55
+56         data sn;
+57         	length link_id 8 dgns_cd $8 betos_cd $3;
+58         	input link_id dgns_cd $ betos_cd $;
+59         	datalines;
+62         ;
+63         run;
+
+NOTE: The data set WORK.SN has 2 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+64
+65         data hhl;
+66         	length link_id 8 dgns_cd $8 betos_cd $3;
+67         	input link_id dgns_cd $ betos_cd $;
+68         	datalines;
+71         ;
+72         run;
+
+NOTE: The data set WORK.HHL has 2 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+73
+74         data pb;
+75         	length link_id 8 dgns_cd $8 betos_cd $3;
+76         	input link_id dgns_cd $ betos_cd $;
+77         	datalines;
+81         ;
+82         run;
+
+NOTE: The data set WORK.PB has 3 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+83
+84         data opl;
+85         	length link_id 8 dgns_cd $8 betos_cd $3;
+86         	input link_id dgns_cd $ betos_cd $;
+87         	datalines;
+90         ;
+91         run;
+
+NOTE: The data set WORK.OPL has 2 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+92
+93         /*Merging the Medicare claims data without sorting*/
+94         /*getting the BETOS CODES list*/
+95
+96         proc sql;
+97         	select quote(betos) into: betos_cd_list separated by "," from cmn.betos_cd;
+98         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+99
+100        /*merging the episode level dataset with the chronic diagnosis codes and the medicare claims datasets */
+101
+102        data out.master_episodes;
+103        	length link_id 8. episode_id 8. epi_group_name $200. grouping_start_dt 8. betos_Cd $3. dgns_Cd $8.;
+104        	format grouping_start_dt date9.;
+105        	if _n_=1 then do;
+106        		if 0 then set rf.chronic_episodes cm.dgn_codes;
+107        		declare hash epi(dataset:"rf.chronic_episodes", multidata:"y");
+108        		epi.definekey("link_id");
+109        		epi.definedata("epi_group_id", "epi_group_name", "episode_id", "grouping_start_dt");
+110        		epi.definedone();
+111
+112        		declare hash ccw(dataset:"cm.dgn_codes");
+113        		ccw.definekey("dgns_cd");
+114        		ccw.definedone();
+115
+116        	end;
+117        	call missing (of _all_);
+118        	set
+119        		p4p.ip_stays (in=in_ip_stays)
+120        		p4p.sn (in=in_sn)
+121        		p4p.hhl (in=in_hh)
+122        		p4p.pb (in=in_pb)
+123        		p4p.opl (in=opl)
+124        		end=last;
+125        	length flag_win 3.; flag_win=0;
+126        	if ccw.find()=0 and epi.find()=0 then do;
+127        		flag_win=1;
+128        	end;
+129        run;
+NOTE: There were 5 observations read from the data set RF.CHRONIC_EPISODES.
+NOTE: There were 3 observations read from the data set CM.DGN_CODES.
+
+NOTE: There were 3 observations read from the data set P4P.IP_STAYS.
+NOTE: There were 2 observations read from the data set P4P.SN.
+NOTE: There were 2 observations read from the data set P4P.HHL.
+NOTE: There were 3 observations read from the data set P4P.PB.
+NOTE: There were 2 observations read from the data set P4P.OPL.
+NOTE: The data set OUT.MASTER_EPISODES has 12 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
